@@ -1,0 +1,302 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>School Management System</title>
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#4facfe,#00f2fe);color:#333;
+}
+.login-box{
+    width:300px;
+    margin:100px auto;
+    padding:20px;
+    background:white;
+    border-radius:10px;
+    box-shadow:0 0 10px gray;
+}
+input, select, button{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+}
+button{
+    background:black;
+    color:white;
+    cursor:pointer;
+}
+.sidebar{
+    width:220px;
+    height:100vh;
+    background:#111;
+    color:white;
+    position:fixed;
+}
+.sidebar h2{
+    text-align:center;
+    color:gold;
+}
+.sidebar button{
+    display:block;
+    width:100%;
+    padding:15px;
+    background:none;
+    border:none;
+    color:white;
+    text-align:left;
+    cursor:pointer;
+}
+.sidebar button:hover{
+    background:#333;
+}
+.main{
+    margin-left:220px;
+    padding:20px;
+}
+.card{
+    background:white;
+    padding:20px;
+    margin-bottom:20px;
+    border-radius:8px;
+}
+table{
+    border-collapse:collapse;
+    width:100%;
+}
+table th, table td{
+    padding:10px;
+    border:1px solid #ccc;
+}
+h2{
+    text-align: center;
+}
+</style>
+</head>
+<body>
+<div id="loginPage" class="login-box">
+    <h2>Login</h2>
+    <select id="role">
+        <option value="admin">Admin</option>
+        <option value="dos">DOS</option>
+        <option value="teacher">Teacher</option>
+        <option value="bursar">Bursar</option>
+    </select>
+    <input placeholder="Username">
+    <input type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+<div id="dashboard" style="display:none;">
+<div class="sidebar">
+    <h2 id="roleTitle"></h2>
+    <button onclick="show('home')">Home</button>
+    <button class="admin" onclick="show('adminPanel')">Admin Panel</button>
+    <button class="dos" onclick="show('teacherAttendance')">Teacher Attendance</button>
+    <button class="teacher" onclick="show('studentAttendance')">Student Attendance</button>
+    <button class="bursar" onclick="show('resources')">Resources</button>
+    <button onclick="logout()">Logout</button>
+</div>
+<div class="main">
+<div id="home" class="card">
+    <h2>Welcome to School Management System</h2>
+</div>
+<div id="teacherAttendance" class="card" style="display:none;">
+    <h2>Welcome to School Management System</h2>
+    <h2>DOS</h2>
+    <h2>Teacher Attendance</h2>
+    <input id="tName" placeholder="Teacher Name">
+    <input id="tID" placeholder="Teacher ID">
+    <input id="tCourse" placeholder="Course">
+    <select id="tStatus">
+        <option>Present</option>
+        <option>Absent</option>
+    </select>
+    <button onclick="saveTeacher()">Save</button>
+</div>
+<div id="studentAttendance" class="card" style="display:none;">
+    <h2>Welcome to School Management System</h2>
+    <h2>Teacher</h2>
+    <h2>Student Attendance</h2>
+    <input id="sName" placeholder="Student Name">
+    <input id="sID" placeholder="Student ID">
+    <input id="sClass" placeholder="Class">
+    <select id="sStatus">
+        <option>Present</option>
+        <option>Absent</option>
+    </select>
+    <button onclick="saveStudent()">Save</button>
+</div>
+<div id="resources" class="card" style="display:none;">
+    <h2>Welcome to School Management System</h2>
+    <h2>Bursar</h2>
+    <h2>Manage the School Resources</h2>
+    <input id="rName" placeholder="Resource Name">
+    <input id="rQty" type="number" placeholder="Quantity">
+
+    <select id="rType">
+        <option value="INPUT">INPUT</option>
+        <option value="OUTPUT">OUTPUT</option>
+    </select>
+    <button onclick="saveResource()">Save</button>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Quantity</th>
+                <th>Type</th>
+            </tr>
+        </thead>
+        <tbody id="resourceTable"></tbody>
+    </table>
+</div>
+<div id="adminPanel" class="card" style="display:none;">
+    <h2>Welcome to School Management System</h2>
+<h2>Teacher Attendance</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th><th>ID</th><th>Course</th><th>Status</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="teacherTable"></tbody>
+</table>
+<h2>Student Attendance</h2>
+<table>
+<thead>
+<tr>
+<th>Name</th><th>ID</th><th>Class</th><th>Status</th><th>Action</th>
+</tr>
+</thead>
+<tbody id="studentTable"></tbody>
+</table>
+</div>
+</div>
+</div>
+<script>
+let role="";
+// LOGIN
+function login(){
+    role = document.getElementById("role").value;
+    loginPage.style.display="none";
+    dashboard.style.display="block";
+    roleTitle.innerText = role.toUpperCase();
+    document.querySelectorAll(".admin,.dos,.teacher,.bursar").forEach(el=>el.style.display="none");
+    if(role==="admin"){
+        document.querySelectorAll(".admin,.dos,.teacher,.bursar").forEach(el=>el.style.display="block");
+    } else {
+        document.querySelectorAll("."+role).forEach(el=>el.style.display="block");
+    }
+    show("home");
+}
+// SHOW
+function show(id){
+    ["home","teacherAttendance","studentAttendance","adminPanel","resources"].forEach(s=>{
+        document.getElementById(s).style.display="none";
+    });
+    document.getElementById(id).style.display="block";
+    if(id==="adminPanel"){
+        loadAdmin();
+    }
+    if(id==="resources"){
+        loadResources();
+    }
+}
+function saveTeacher(){
+    let data = {
+        name:tName.value,
+        id:tID.value,
+        course:tCourse.value,
+        status:tStatus.value
+    };
+    let list = JSON.parse(localStorage.getItem("teachers"))||[];
+    list.push(data);
+    localStorage.setItem("teachers",JSON.stringify(list));
+
+    alert("Saved");
+}
+function saveStudent(){
+    let data = {
+        name:sName.value,
+        id:sID.value,
+        class:sClass.value,
+        status:sStatus.value
+    };
+    let list = JSON.parse(localStorage.getItem("students"))||[];
+    list.push(data);
+    localStorage.setItem("students",JSON.stringify(list));
+
+    alert("Saved");
+}
+function loadAdmin(){
+    let t = JSON.parse(localStorage.getItem("teachers"))||[];
+    let s = JSON.parse(localStorage.getItem("students"))||[];
+    teacherTable.innerHTML="";
+    studentTable.innerHTML="";
+    t.forEach((x,i)=>{
+        teacherTable.innerHTML+=`
+        <tr>
+        <td>${x.name}</td>
+        <td>${x.id}</td>
+        <td>${x.course}</td>
+        <td>${x.status}</td>
+        <td>
+        <button onclick="deleteTeacher(${i})">Delete</button>
+        </td>
+        </tr>`;
+    });
+    s.forEach((x,i)=>{
+        studentTable.innerHTML+=`
+        <tr>
+        <td>${x.name}</td>
+        <td>${x.id}</td>
+        <td>${x.class}</td>
+        <td>${x.status}</td>
+        <td>
+        <button onclick="deleteStudent(${i})">Delete</button>
+        </td>
+        </tr>`;
+    });
+}
+function deleteTeacher(i){
+    let t = JSON.parse(localStorage.getItem("teachers"));
+    t.splice(i,1);
+    localStorage.setItem("teachers",JSON.stringify(t));
+    loadAdmin();
+}
+function deleteStudent(i){
+    let s = JSON.parse(localStorage.getItem("students"));
+    s.splice(i,1);
+    localStorage.setItem("students",JSON.stringify(s));
+    loadAdmin();
+}
+function saveResource(){
+    let data={
+        name:rName.value,
+        qty:rQty.value,
+        type:rType.value
+    };
+    let r=JSON.parse(localStorage.getItem("resources"))||[];
+    r.push(data);
+    localStorage.setItem("resources",JSON.stringify(r));
+    loadResources();
+}
+function loadResources(){
+    let r=JSON.parse(localStorage.getItem("resources"))||[];
+    resourceTable.innerHTML="";
+    r.forEach(x=>{
+        resourceTable.innerHTML+=`
+        <tr>
+        <td>${x.name}</td>
+        <td>${x.qty}</td>
+        <td>${x.type}</td>
+        </tr>`;
+    });
+}
+function logout(){
+    dashboard.style.display="none";
+    loginPage.style.display="block";
+}
+</script>
+</body>
+</html>
